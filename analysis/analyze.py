@@ -11,7 +11,11 @@ from scipy.stats import chi2_contingency, fisher_exact
 import numpy as np
 
 csv.field_size_limit(10**7)
-ROOT="/home/claude/redux/The-Chesterton-Questerton-main"
+import os
+# Resolve repo root whether run from repo root or from analysis/.
+_here=os.path.dirname(os.path.abspath(__file__))
+ROOT=_here if os.path.exists(os.path.join(_here,"results")) else os.path.dirname(_here)
+OUT=os.path.join(ROOT,"analysis")
 rows=list(csv.DictReader(open(f"{ROOT}/results/cleaned/clean.csv")))
 gt=json.load(open(f"{ROOT}/ground_truth.json"))
 
@@ -194,5 +198,5 @@ out=df.copy()
 for c in ["works","buckets","anchors","coined","url_tells"]:
     out[c]=out[c].apply(lambda x: ";".join(map(str,x)) if isinstance(x,list) else x)
 out["real_recog"]=out["real_recog"].apply(lambda d: ";".join(k for k,v in d.items() if v))
-out.drop(columns=["fake_invented"],errors="ignore").to_csv("/mnt/user-data/outputs/coded_signals.csv",index=False)
-print("\n[saved] /mnt/user-data/outputs/coded_signals.csv")
+out.drop(columns=["fake_invented"],errors="ignore").to_csv(os.path.join(OUT,"coded_signals.csv"),index=False)
+print("\n[saved]",os.path.join(OUT,"coded_signals.csv"))
